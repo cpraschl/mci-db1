@@ -1,6 +1,9 @@
 # mci-db1
 
-Local PostgreSQL 17 + pgAdmin setup with Docker Compose, plus the physical model script (`PhysicalModel.sql`).
+Local PostgreSQL 17 + pgAdmin setup with Docker Compose. The server comes with two databases:
+
+- `presenceday`: created with the tables and views from `PhysicalModel.sql`.
+- `playground`: empty, for your own experiments.
 
 ## 1. Install Docker
 
@@ -30,7 +33,7 @@ The first start downloads the images, which takes a few minutes. Check the statu
 2. In the left tree, expand **Servers** and click **presenceday (local)**.
 3. Enter the database password `postgres` when asked.
 
-To run the model script, open the **Query Tool** on the `presenceday` database, load `PhysicalModel.sql` and execute it.
+Both databases appear under **Databases**. Right-click one and choose **Query Tool** to run SQL against it.
 
 ## 4. Stop the containers
 
@@ -38,7 +41,18 @@ To run the model script, open the **Query Tool** on the `presenceday` database, 
 docker compose down
 ```
 
-Your data is kept and is available again after the next start. To delete all data as well, use `docker compose down -v`.
+Your data is kept and is available again after the next start.
+
+## 5. Reset the databases
+
+The databases are set up only on the very first start. To get back to the initial state (this deletes all your data in both databases):
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+To remove only the model's tables and views from `presenceday`, run `DropPhysicalModel.sql` in the Query Tool. Running `PhysicalModel.sql` afterwards creates them again.
 
 ## Connection details
 
@@ -47,4 +61,4 @@ Your data is kept and is available again after the next start. To delete all dat
 | PostgreSQL | `localhost:5433`        | `postgres` | `postgres` |
 | pgAdmin    | <http://localhost:5050> | –          | –          |
 
-The database is called `presenceday`. Ports and logins can be changed in `.env`; if a port is already in use on your machine, change it there and start again.
+The databases are called `presenceday` and `playground`. Ports and logins can be changed in `.env`; if a port is already in use on your machine, change it there and start again.
